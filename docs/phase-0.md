@@ -13,7 +13,7 @@ Security analysts routinely investigate alerts by moving between identity, endpo
 
 ## Workflow
 
-Alert → Validate → Gather evidence → Correlate → Form hypotheses → Identify missing evidence → Gather more evidence → Determine scope → Assess severity → Recommend containment → Approval where required → Execute → Verify → Recover/close.
+Alert → Validate → Gather evidence → Correlate → Form hypotheses → Identify missing evidence → Gather more evidence → Determine scope → Assess severity → Recommend containment → Approval where required → Execute → Verify → Recover → Resolve → Cybersecurity retrospective → Close.
 
 Investigation is iterative rather than a fixed chain.
 
@@ -21,7 +21,7 @@ Investigation is iterative rather than a fixed chain.
 
 IncidentAI owns incident state, evidence references, investigation orchestration, agent reasoning, tool selection, action-policy checks, approval requests, audit records, and evaluation telemetry.
 
-External systems own identity/session data, endpoint telemetry, cloud events/IAM, SIEM data, threat intelligence, and ticket records. During development these are simulated by a Cyber Range API with known ground truth.
+External systems own identity/session data, endpoint telemetry, cloud events/IAM, SIEM data, threat intelligence, and ticket records. ServiceNow is the simulated system of record. During development these are simulated by a Cyber Range API with known ground truth.
 
 ## Agent vs deterministic responsibility
 
@@ -128,3 +128,28 @@ Compromised identity: phished credentials → suspicious authentication → auth
 ## Questions deliberately left open
 
 What failure mode justifies LangGraph? When does one agent become insufficient? Which integrations benefit from MCP? When is a queue required? Does RAG improve an evaluated task? Does the workload need Kubernetes rather than ECS? Which response actions can safely become autonomous?
+
+## Full lifecycle contract
+
+Notification ingestion validates and normalizes incoming alerts, deduplicates by source and alert identifier, and persists them before processing. Register the incident in the simulated ServiceNow system of record before triage. See [architecture.md](architecture.md) for the lifecycle diagram, transition rules and investigation workflow.
+
+ServiceNow is **entirely simulated** for now: no live instance, credentials, network integration or real tickets. Its adapter owns the simulated business-facing ticket number, assignment, severity, status, findings, response history and resolution summary. PostgreSQL owns internal incident execution state, evidence, hypotheses, checkpoints and audit records. Use stable external references, idempotent ticket creation and retryable synchronization; failed registration blocks triage and failed updates remain visibly pending. Field mapping and conflict resolution details are deferred.
+
+### Investigation constraints
+
+The INVESTIGATING state contains a bounded ReAct workflow. Each investigation run permits at most six iterations, with at most one tool invocation per iteration. An iteration is consumed when an action is attempted, including rejected or failed attempts. After the sixth iteration, assess the evidence; if insufficient, mark the investigation incomplete and escalate to a human. No seventh iteration or automatic restart is allowed. A conclusive assessment may terminate earlier. Tool identity plus validated, canonicalized arguments must be unique within the incident investigation, including resumed runs; enforce this outside the model before dispatch, persist reservations atomically, and reject duplicates even after failures. Different tools may accept identical arguments. Explicitly authorized verification actions outside investigation are governed separately. Detailed investigation internals and tool inventory are deferred.
+
+### Cybersecurity retrospective
+
+After resolution and before closure, document root cause (or unknown), detection effectiveness, control failures, impact, containment/recovery effectiveness, and preventive recommendations. Record evidence references and follow-up owners where known; a human reviews the retrospective before closure. False positives receive a proportionate retrospective. Agent retrospective and autonomous changes to prompts, policies or tools are out of scope for now.
+
+### Additional conceptual entities
+
+- ExternalIncidentReference: internal incident ID, simulated ticket ID, synchronization status.
+- IncidentTransition: prior/new state, timestamp, actor, reason.
+- InvestigationRun: incident ID, status, iteration count, escalation reason.
+- InvestigationStep: run ID, iteration, tool identity, canonical arguments, outcome, evidence references, decision summary.
+- VerificationResult: response action, evidence, outcome.
+- SecurityRetrospective: incident ID, findings, recommendations, review status.
+
+These are conceptual contracts, not a requirement to implement every table in Phase 1.
