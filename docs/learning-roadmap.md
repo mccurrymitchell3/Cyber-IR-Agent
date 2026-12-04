@@ -24,3 +24,5 @@ IncidentAI introduces each technology when there is a concrete problem for it to
 | 18 | System design | Explain end-to-end tradeoffs |
 
 React/TypeScript, elaborate UI work, multiple vector databases, fine-tuning, and complex Kubernetes operations are deliberately deferred until product needs or target roles justify them.
+
+The lifecycle includes simulated ServiceNow registration and synchronization, bounded ReAct investigation (six iterations maximum), and a cybersecurity retrospective after resolution. Agent retrospective is deferred. Detailed investigation node design will be specified before its implementation.
