@@ -10,6 +10,8 @@ IncidentAI is a learning-first project for building production-grade agentic sys
 
 Consequential actions must be authorized, auditable, and human-controlled.
 
+The full lifecycle includes notification ingestion, simulated ServiceNow registration, triage, bounded ReAct investigation, governed response, verification, recovery, resolution, cybersecurity retrospective and closure. ServiceNow is entirely simulated; agent retrospective is out of scope.
+
 ## Phase 0
 
 Phase 0 defines the problem, system boundaries, domain model, safety model, and staged implementation plan before framework choices become implementation dependencies.
