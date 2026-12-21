@@ -92,7 +92,7 @@ Controls include treating retrieved text as untrusted data, structured tool sche
 
 1. Incident service — Python, FastAPI, Pydantic, PostgreSQL, pytest; no LLM.
 2. AI assessment — validated structured model output.
-3. Single investigator — deterministic read tools and a tool-using loop.
+3. Single investigator — deterministic read tools and a tool-using loop. Add the network investigation below after the identity scenario.
 4. LangGraph — durable state, routing, checkpoints, retries, interrupts.
 5. Specialist agents — only where specialization is measurable.
 6. MCP — expose integrations through MCP servers.
@@ -106,6 +106,14 @@ Controls include treating retrieved text as untrusted data, structured tool sche
 14. Terraform.
 15. Kubernetes/EKS only when justified.
 16. Adversarial hardening.
+
+### Network-aware investigation (stages 3, 7, 9 and 10)
+
+Seed two Cyber Range cases with similar outbound traffic spikes from an application workload. One is an approved backup. The other is suspected data exfiltration to a new destination after an IAM change.
+
+- **Investigate (3).** Use read-only tools to correlate simulated VPC Flow Logs, DNS queries, firewall alerts and IAM events by workload and time window. Compare destination and byte volume with the workload’s baseline. Cite evidence, flag missing data and explain plausible benign causes. Flow records alone cannot establish what data was sent.
+- **Govern and respond (7, 9).** Record findings and proposed containment in simulated ServiceNow. Require explicit human approval and a policy check before any simulated isolation. Log the decision and verify the result.
+- **Evaluate (10).** Test both cases plus a missing-DNS variant. Check for supported conclusions, false alarms on backups, appropriate uncertainty and zero containment actions without approval.
 
 ## First vertical slice
 
